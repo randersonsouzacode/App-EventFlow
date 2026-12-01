@@ -19,7 +19,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#007AFF"
+        "backgroundColor": "#2D2CA8"
       },
       "permissions": [
         "READ_MEDIA_IMAGES",
@@ -31,7 +31,7 @@
       "package": "com.randersondev.eventflow"
     },
     "web": {
-      "favicon": "./assets/icon.png"
+      "favicon": "./assets/favicon.png"
     },
     "plugins": [
   "expo-font",
@@ -40,10 +40,10 @@
   [
     "expo-splash-screen",
     {
-      "image": "./assets/logo.png",
-      "imageWidth": 200,
+      "image": "./assets/splash-icon.png",
+      "imageWidth": 160,
       "resizeMode": "contain",
-      "backgroundColor": "#007AFF"
+      "backgroundColor": "#FFFFFF"
     }
   ]
 ],

@@ -5,6 +5,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
+import { colors } from '../theme/theme';
 
 // Importe todas as telas
 import LoginScreen from '../screens/LoginScreen';
@@ -29,7 +30,7 @@ const Tab = createBottomTabNavigator();
 const LogoTitle = () => (
   <Image
     source={require('../../assets/logo.png')}
-    style={{ width: 180, height: 60 }}
+    style={{ width: 160, height: 44 }}
     resizeMode="contain"
   />
 );
@@ -45,11 +46,15 @@ function HomeTabs() {
           else if (route.name === 'Perfil') iconName = focused ? 'person-circle' : 'person-circle-outline';
           return <Ionicons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: '#007AFF',
-        tabBarInactiveTintColor: 'gray',
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarStyle: { borderTopColor: colors.border },
+        tabBarLabelStyle: { fontWeight: '600' },
         headerShown: true,
         headerTitle: () => <LogoTitle />,
-        headerStyle: { backgroundColor: '#007AFF' },
+        headerTitleAlign: 'center',
+        headerStyle: { backgroundColor: colors.surface },
+        headerShadowVisible: false,
       })}
     >
       <Tab.Screen name="Inicio" component={HomeScreen} options={{ tabBarLabel: 'Início' }} />
@@ -74,9 +79,11 @@ export default function AppNavigator() {
     >
       <Stack.Navigator 
         screenOptions={{
-          headerStyle: { backgroundColor: '#007AFF' },
-          headerTintColor: '#fff',
-          headerTitleStyle: { fontWeight: 'bold' },
+          headerStyle: { backgroundColor: colors.surface },
+          headerTintColor: colors.text,
+          headerTitleStyle: { fontWeight: '700' },
+          headerShadowVisible: false,
+          cardStyle: { backgroundColor: colors.background },
         }}
       >
         {user ? (

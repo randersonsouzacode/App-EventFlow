@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Image, Alert, Dimensions, Modal, TouchableOpacity, Linking, Platform } from 'react-native';
 import { colors } from '../theme/theme';
 import * as Location from 'expo-location';
@@ -6,6 +6,7 @@ import MapView, { Marker } from 'react-native-maps';
 import { Ionicons } from '@expo/vector-icons';
 import { getEventoById } from '../services/eventosService';
 import { getFavoritos, toggleFavorito } from '../services/favoritosService';
+import { compartilharEvento, adicionarNaAgenda, formatarPreco, formatarHora, rotuloRelativo } from '../utils/eventoUtils';
 
 export default function EventoDetailScreen({ route, navigation }) {
   const { id } = route.params;
@@ -21,6 +22,17 @@ export default function EventoDetailScreen({ route, navigation }) {
     loadEvento();
     checkFavorito();
   }, []);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () =>
+        evento ? (
+          <TouchableOpacity onPress={() => compartilharEvento(evento)} style={{ paddingHorizontal: 16 }} hitSlop={8}>
+            <Ionicons name="share-social-outline" size={24} color={colors.text} />
+          </TouchableOpacity>
+        ) : null,
+    });
+  }, [navigation, evento]);
 
   const checkFavorito = async () => {
     try {
@@ -159,6 +171,9 @@ export default function EventoDetailScreen({ route, navigation }) {
       }
     : null;
 
+  const relativo = rotuloRelativo(evento.data);
+  const horaFim = formatarHora(evento.hora_fim || evento.horaFim);
+
   const openViewer = (index) => {
     setViewerIndex(index);
     setViewerVisible(true);
@@ -212,7 +227,11 @@ export default function EventoDetailScreen({ route, navigation }) {
           <Text style={styles.title}>{evento.nome}</Text>
           {!!evento.categoria?.nome && <Text style={styles.subtitle}>{evento.categoria.nome}</Text>}
         </View>
-        {!!evento.data && <Text style={styles.dateBadge}>{formatDate(evento.data)}</Text>}
+        {!!relativo && (
+          <View style={[styles.relativeBadge, relativo.tipo === 'hoje' && { backgroundColor: colors.danger }, relativo.tipo === 'passado' && { backgroundColor: colors.textMuted }]}>
+            <Text style={styles.relativeText}>{relativo.texto}</Text>
+          </View>
+        )}
       </View>
 
       {!!evento.descricao && <Text style={styles.description}>{evento.descricao}</Text>}
@@ -228,15 +247,15 @@ export default function EventoDetailScreen({ route, navigation }) {
         <View style={styles.infoItem}>
           <Text style={styles.infoLabel}>Horário</Text>
           <Text style={styles.infoValue}>
-            {evento.hora ? `${evento.hora}h` : '-'}
-            {evento.horaFim ? ` — ${evento.horaFim}h` : ''}
+            {evento.hora ? `${formatarHora(evento.hora)}h` : '-'}
+            {horaFim ? ` — ${horaFim}h` : ''}
           </Text>
         </View>
       </View>
 
       <View style={styles.priceRow}>
         <Text style={styles.priceLabel}>Valor Ingresso</Text>
-        <Text style={styles.priceValue}>R$ {evento.preco ?? '0'}</Text>
+        <Text style={styles.priceValue}>{formatarPreco(evento.preco)}</Text>
       </View>
 
       <View style={styles.actionButtonsRow}>
@@ -259,6 +278,17 @@ export default function EventoDetailScreen({ route, navigation }) {
             <Text style={styles.directionsButtonText}>Como Chegar</Text>
           </TouchableOpacity>
         )}
+      </View>
+
+      <View style={styles.actionButtonsRow}>
+        <TouchableOpacity style={[styles.actionButton, styles.favoriteActionButton]} onPress={() => adicionarNaAgenda(evento)}>
+          <Ionicons name="calendar-outline" size={22} color={colors.primary} />
+          <Text style={[styles.actionButtonText, { color: colors.primary }]}>Salvar na agenda</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.actionButton, styles.favoriteActionButton]} onPress={() => compartilharEvento(evento)}>
+          <Ionicons name="share-social-outline" size={22} color={colors.primary} />
+          <Text style={[styles.actionButtonText, { color: colors.primary }]}>Compartilhar</Text>
+        </TouchableOpacity>
       </View>
 
       <View style={styles.locationSection}>
@@ -321,6 +351,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 20, fontWeight: '700', color: '#1F2340' },
   subtitle: { fontSize: 14, color: colors.textMuted, marginTop: 4 },
   dateBadge: { fontSize: 12, color: colors.textMuted },
+  relativeBadge: { backgroundColor: colors.primary, borderRadius: 20, paddingVertical: 4, paddingHorizontal: 10 },
+  relativeText: { color: '#fff', fontWeight: '700', fontSize: 12 },
   description: { fontSize: 14, color: colors.textMuted, lineHeight: 20, marginTop: 8 },
   divider: { height: 1, backgroundColor: '#E5E7EB', marginVertical: 12 },
   sectionTitle: { fontSize: 14, fontWeight: '700', color: '#1F2340', marginBottom: 8 },

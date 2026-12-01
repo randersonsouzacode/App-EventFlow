@@ -3,6 +3,16 @@ import * as FileSystem from 'expo-file-system/legacy';
 
 const BUCKET_NAME = 'eventos-imagens';
 
+// Tipos de arquivo aceitos ("image/jpg" não é um tipo válido, o correto é "image/jpeg")
+const MIME_TYPES = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  heic: 'image/heic',
+  heif: 'image/heif',
+};
+
 /**
  * Faz upload de uma imagem para o Supabase Storage
  * @param {string} uri - URI local da imagem (file://)
@@ -42,13 +52,14 @@ export async function uploadImage(uri, folder = 'eventos') {
     const { data, error } = await supabase.storage
       .from(BUCKET_NAME)
       .upload(fileName, byteArray, {
-        contentType: `image/${fileExtension}`,
+        contentType: MIME_TYPES[fileExtension] || 'image/jpeg',
         cacheControl: '3600',
         upsert: false
       });
 
     if (error) {
-      console.error('🔴 [UPLOAD] Erro ao fazer upload:', error);
+      console.error('🔴 [UPLOAD] Erro ao fazer upload:', error?.message || error);
+      if (error?.originalError) console.error('🔴 [UPLOAD] Detalhe:', JSON.stringify(error.originalError));
       throw error;
     }
 

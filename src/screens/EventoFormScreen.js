@@ -46,6 +46,7 @@ function EventoFormScreenContent({ route, navigation }) {
   const [mapInitialRegion, setMapInitialRegion] = useState(null);
   const [showUserDot, setShowUserDot] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const hasLoadedRef = useRef(false);
 
   // Helpers de formatação em pt-BR com fallback simples
@@ -140,10 +141,10 @@ function EventoFormScreenContent({ route, navigation }) {
             descricao: evento.descricao || '',
             data: parseDate(evento.data),
             hora: parseTime(evento.hora),
-            horaFim: parseTime(evento.horaFim || evento.hora),
+            horaFim: parseTime(evento.hora_fim || evento.horaFim || evento.hora),
             preco: `${evento?.preco ?? ''}`,
-            categoriaId: evento.categoriaId || evento.categoria?.id || '',
-            localId: evento.localId || evento.local?.id || '',
+            categoriaId: evento.categoriaId || evento.categoria_id || evento.categoria?.id || '',
+            localId: evento.localId || evento.local_id || evento.local?.id || '',
           });
           const rawImages = Array.isArray(evento.imagens) && evento.imagens.length
             ? evento.imagens
@@ -386,6 +387,7 @@ function EventoFormScreenContent({ route, navigation }) {
   };
 
   const handleSubmit = async () => {
+    if (saving) return; // evita salvar duas vezes com toque duplo
     try {
       if (!form.nome || !form.descricao || !form.preco || !form.categoriaId) {
         Alert.alert('Erro', 'Preencha todos os campos obrigatórios');
@@ -442,14 +444,20 @@ function EventoFormScreenContent({ route, navigation }) {
       }
       data.localId = localId;
 
-      if (isEdit) {
-        await updateEvento(id, data, imagens);
-      } else {
-        await createEvento(data, imagens);
+      setSaving(true);
+      const salvo = isEdit
+        ? await updateEvento(id, data, imagens)
+        : await createEvento(data, imagens);
+      setSaving(false);
+
+      if (!salvo) {
+        Alert.alert('Erro', 'Não foi possível salvar o evento. Verifique sua conexão e tente novamente.');
+        return;
       }
       Alert.alert('Sucesso', isEdit ? 'Evento atualizado!' : 'Evento criado!');
       navigation.goBack();
     } catch (error) {
+      setSaving(false);
       console.error('Erro ao salvar evento:', error);
       Alert.alert('Erro', 'Falha ao salvar evento');
     }
@@ -729,8 +737,8 @@ function EventoFormScreenContent({ route, navigation }) {
 
       <SafeAreaView style={styles.footerActions}>
         <View style={styles.actionsRow}>
-          <TouchableOpacity style={[styles.primaryBtn]} onPress={handleSubmit}>
-            <Text style={styles.primaryText}>Salvar</Text>
+          <TouchableOpacity style={[styles.primaryBtn, saving && { opacity: 0.6 }]} onPress={handleSubmit} disabled={saving}>
+            <Text style={styles.primaryText}>{saving ? 'Salvando...' : 'Salvar'}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.secondaryBtn]} onPress={() => navigation.goBack()}>
             <Text style={styles.secondaryText}>Cancelar</Text>
