@@ -1,5 +1,5 @@
 import { supabase } from './supabaseClient';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 
 const BUCKET_NAME = 'eventos-imagens';
 
@@ -63,8 +63,7 @@ export async function uploadImage(uri, folder = 'eventos') {
     return publicUrl;
   } catch (error) {
     console.error('🔴 [UPLOAD] Falha no upload:', error);
-    // Retorna a URI local como fallback
-    return uri;
+    throw error;
   }
 }
 
@@ -85,7 +84,7 @@ export async function uploadMultipleImages(uris, folder = 'eventos') {
     return urls;
   } catch (error) {
     console.error('🔴 [UPLOAD] Erro ao fazer upload múltiplo:', error);
-    return uris; // Fallback para URIs locais
+    throw error;
   }
 }
 

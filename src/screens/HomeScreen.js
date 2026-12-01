@@ -467,20 +467,6 @@ export default function HomeScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      {/* Hamburger menu button */}
-      <TouchableOpacity style={styles.hamburger} onPress={() => setMenuVisible(true)}>
-        <Ionicons name="menu" size={26} color="#333" />
-      </TouchableOpacity>
-
-      {/* Filter button */}
-      <TouchableOpacity style={styles.filterButton} onPress={() => setFilterVisible(true)}>
-        <Ionicons name="filter" size={24} color="#333" />
-        {getActiveFiltersCount() > 0 && (
-          <View style={styles.filterBadge}>
-            <Text style={styles.filterBadgeText}>{getActiveFiltersCount()}</Text>
-          </View>
-        )}
-      </TouchableOpacity>
 
       <Modal visible={menuVisible} transparent animationType="fade" onRequestClose={() => setMenuVisible(false)}>
         <TouchableOpacity style={styles.menuOverlay} activeOpacity={1} onPress={() => setMenuVisible(false)}>
@@ -620,12 +606,29 @@ export default function HomeScreen({ navigation }) {
         </View>
       </Modal>
 
-      <TextInput
-        style={styles.search}
-        placeholder="Buscar por nome ou categoria..."
-        value={search}
-        onChangeText={setSearch}
-      />
+      <View style={styles.searchRow}>
+        <TextInput
+          style={[styles.search, { flex: 1, marginBottom: 0 }]}
+          placeholder="Buscar por nome ou categoria..."
+          value={search}
+          onChangeText={setSearch}
+        />
+
+        {/* Filter button */}
+        <TouchableOpacity style={styles.iconButton} onPress={() => setFilterVisible(true)}>
+          <Ionicons name="filter" size={24} color="#333" />
+          {getActiveFiltersCount() > 0 && (
+            <View style={styles.filterBadge}>
+              <Text style={styles.filterBadgeText}>{getActiveFiltersCount()}</Text>
+            </View>
+          )}
+        </TouchableOpacity>
+
+        {/* Hamburger menu button */}
+        <TouchableOpacity style={styles.iconButton} onPress={() => setMenuVisible(true)}>
+          <Ionicons name="menu" size={26} color="#333" />
+        </TouchableOpacity>
+      </View>
 
       {/* Hero carousel removed per solicitação: mapa vem primeiro */}
       {/* Mini map with event markers */}
@@ -786,6 +789,10 @@ const styles = StyleSheet.create({
   mapButton: { position: 'absolute', alignSelf: 'center', top: 46, backgroundColor: 'rgba(255,255,255,0.9)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, elevation: 4 },
   mapButtonText: { color: colors.text, fontWeight: '600' },
   
+  // Search row + icon buttons (menu e filtro ao lado da busca)
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 20 },
+  iconButton: { width: 50, height: 50, borderRadius: 8, borderWidth: 1, borderColor: colors.border, backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center' },
+
   // Filter button styles
   filterButton: { position: 'absolute', top: -46, right: 72, zIndex: 50, backgroundColor: 'rgba(255,255,255,0.9)', padding: 8, borderRadius: 8, elevation: 4, width: 40, height: 40, justifyContent: 'center', alignItems: 'center' },
   filterBadge: { position: 'absolute', top: -4, right: -4, backgroundColor: '#FF3B30', borderRadius: 10, width: 20, height: 20, justifyContent: 'center', alignItems: 'center' },

@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient';
+import { uploadMultipleImages } from './storageService';
 
 export const getEventos = async (search = '') => {
   try {
@@ -87,6 +88,11 @@ export const createEvento = async (eventoData, imagensInput = null) => {
       imagens = [eventoData.imagem];
     }
 
+    // Envia as imagens locais (file://) para o Supabase Storage e usa as URLs públicas
+    if (imagens.length > 0) {
+      imagens = await uploadMultipleImages(imagens, 'eventos');
+    }
+
     const insertData = {
       nome: eventoData.nome,
       descricao: eventoData.descricao,
@@ -151,7 +157,8 @@ export const updateEvento = async (id, eventoData, imagensInput = null) => {
     };
 
     if (imagens.length > 0) {
-      updateData.imagens = imagens;
+      // Envia as imagens locais (file://) para o Supabase Storage e usa as URLs públicas
+      updateData.imagens = await uploadMultipleImages(imagens, 'eventos');
     }
 
     const { data, error } = await supabase
