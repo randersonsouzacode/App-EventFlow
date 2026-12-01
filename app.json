@@ -6,11 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/logo.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#007AFF"
-    },
+    
     "assetBundlePatterns": [
       "**/*"
     ],
@@ -38,8 +34,19 @@
       "favicon": "./assets/icon.png"
     },
     "plugins": [
-      "expo-font"
-    ],
+  "expo-font",
+  "@react-native-community/datetimepicker",
+  "expo-status-bar",
+  [
+    "expo-splash-screen",
+    {
+      "image": "./assets/logo.png",
+      "imageWidth": 200,
+      "resizeMode": "contain",
+      "backgroundColor": "#007AFF"
+    }
+  ]
+],
     "extra": {
       "eas": {
         "projectId": "a14c72b5-7e4f-42b4-b53c-a3b6b5453db4"
